@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="test">
+  <trk>
+    <name>Ferry Split Track</name>
+    <trkseg>
+      <trkpt lat="50.975" lon="5.790"><ele>32</ele></trkpt>
+      <trkpt lat="50.978" lon="5.792"><ele>35</ele></trkpt>
+    </trkseg>
+    <trkseg>
+      <trkpt lat="50.982" lon="5.796"><ele>50</ele></trkpt>
+      <trkpt lat="50.986" lon="5.799"><ele>42</ele></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

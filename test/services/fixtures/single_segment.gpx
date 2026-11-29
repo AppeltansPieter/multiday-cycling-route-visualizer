@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="test">
+  <metadata>
+    <name>Stage 1: Meuse Valley</name>
+    <desc>Flat warm-up stage</desc>
+  </metadata>
+  <wpt lat="50.977" lon="5.792">
+    <ele>35</ele>
+    <name>Coffee Stop</name>
+    <sym>Cafe</sym>
+  </wpt>
+  <trk>
+    <name>Main Track</name>
+    <trkseg>
+      <trkpt lat="50.975" lon="5.790"><ele>32</ele></trkpt>
+      <trkpt lat="50.980" lon="5.795"><ele>40</ele></trkpt>
+      <trkpt lat="50.985" lon="5.792"><ele>36</ele></trkpt>
+    </trkseg>
+  </trk>
+</gpx>
