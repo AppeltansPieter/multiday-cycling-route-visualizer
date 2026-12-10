@@ -31,8 +31,8 @@ export class GpxService {
             if (!feature || !feature.geometry) continue;
 
             if (
-                feature.geometry.type === 'LineString' ||
-                feature.geometry.type === 'MultiLineString'
+                feature.geometry.type === 'LineString'
+                || feature.geometry.type === 'MultiLineString'
             ) {
                 routeFeatures.push(feature as RouteFeature);
             } else if (feature.geometry.type === 'Point') {
@@ -54,15 +54,15 @@ export class GpxService {
 
         const stats: StageStats = this.computeStats(routeGeoJson);
 
-        const metadataName =
-            doc.querySelector('metadata > name')?.textContent?.trim() ||
-            doc.querySelector('trk > name')?.textContent?.trim() ||
-            doc.querySelector('rte > name')?.textContent?.trim();
+        const metadataName
+            = doc.querySelector('metadata > name')?.textContent?.trim()
+                || doc.querySelector('trk > name')?.textContent?.trim()
+                || doc.querySelector('rte > name')?.textContent?.trim();
 
-        const description =
-            doc.querySelector('metadata > desc')?.textContent?.trim() ||
-            doc.querySelector('trk > desc')?.textContent.trim() ||
-            undefined;
+        const description
+            = doc.querySelector('metadata > desc')?.textContent?.trim()
+                || doc.querySelector('trk > desc')?.textContent.trim()
+                || undefined;
 
         const name = metadataName || 'Unnamed Stage';
 
@@ -196,7 +196,7 @@ export class GpxService {
         let minEle = Infinity;
         let maxEle = -Infinity;
         let previousEle: number | null = null;
-        for (let point of segment) {
+        for (const point of segment) {
             if (point.length === 3) {
                 const ele = point[2];
                 if (previousEle !== null) {
@@ -238,19 +238,19 @@ export class GpxService {
         const snapped = nearestPointOnLine(track, point(pos));
         const props = snapped.properties ?? {};
 
-        const distanceAlongRoute =
-            typeof props.totalDistance === 'number'
+        const distanceAlongRoute
+            = typeof props.totalDistance === 'number'
                 ? props.totalDistance
                 : typeof props.location === 'number'
-                  ? props.location
-                  : 0;
+                    ? props.location
+                    : 0;
 
-        const distanceToRoute =
-            typeof props.pointDistance === 'number'
+        const distanceToRoute
+            = typeof props.pointDistance === 'number'
                 ? props.pointDistance
                 : typeof props.dist === 'number'
-                  ? props.dist
-                  : 0;
+                    ? props.dist
+                    : 0;
         return { distanceAlongRoute, distanceToRoute };
     }
 }

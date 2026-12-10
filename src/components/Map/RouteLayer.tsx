@@ -10,13 +10,7 @@ interface RouteLayerProps {
     selected?: boolean;
 }
 
-export function RouteLayer({
-    mapService,
-    stageId,
-    route,
-    visible = true,
-    selected = false,
-}: RouteLayerProps) {
+export function RouteLayer({ mapService, stageId, route, visible = true }: RouteLayerProps) {
     useEffect(() => {
         mapService.displayRoute(stageId, route);
     }, [mapService, stageId, route]);
@@ -26,8 +20,10 @@ export function RouteLayer({
     }, [mapService, stageId, visible]);
 
     useEffect(() => {
-        if (selected) mapService.setSelectedRoute(stageId);
-    }, [mapService, selected, stageId]);
+        return () => {
+            mapService.removeRoute(stageId);
+        };
+    }, [mapService, stageId]);
 
     return null;
 }

@@ -36,7 +36,9 @@ export const MapView = forwardRef<MapViewHandle, MapViewProps>(function MapView(
 
     useEffect(() => {
         const el = containerRef.current;
+        console.log('Calling MapView: ', Boolean(el));
         if (!el) return;
+        console.log('After return!');
 
         const service = new MapService({
             style: styleUrl,
@@ -47,7 +49,7 @@ export const MapView = forwardRef<MapViewHandle, MapViewProps>(function MapView(
         setMapService(service);
 
         return () => {
-            // service.destroy();
+            service.destroy();
             setMapService(null);
         };
     }, []);
@@ -56,15 +58,14 @@ export const MapView = forwardRef<MapViewHandle, MapViewProps>(function MapView(
         <div style={{ flex: 1, height: '100%', position: 'relative' }}>
             <div ref={containerRef} style={{ width: '100%', height: '100%' }} />
 
-            {mapService &&
-                routes.map((item) => (
+            {mapService
+                && routes.map(item => (
                     <RouteLayer
                         key={item.stageId}
                         mapService={mapService}
                         stageId={item.stageId}
                         route={item.route}
                         visible={item.visible ?? true}
-                        selected={item.stageId === activeStageId}
                     />
                 ))}
         </div>

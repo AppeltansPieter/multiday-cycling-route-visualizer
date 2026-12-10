@@ -29,7 +29,9 @@ export class MapService {
     }
 
     initialize(container: HTMLElement) {
+        console.log('Initializing!');
         if (this.map) return; // Already initialized
+        console.log('After return!');
 
         const map = new MapLibreMap({
             container,
@@ -71,6 +73,7 @@ export class MapService {
 
         this.whenReady((map: MapLibreMap) => {
             const existingSource = map.getSource(sourceId) as GeoJSONSource | undefined;
+            console.log('Existing source ', existingSource);
             if (existingSource) {
                 existingSource.setData(route);
                 this.applyRoutePaint(map, stageId);
@@ -108,6 +111,17 @@ export class MapService {
         });
     }
 
+    removeRoute(stageId: string): void {
+        this.routes.delete(stageId);
+        const sourceId = this.routeSourceId(stageId);
+        const layerId = this.routeLayerId(stageId);
+
+        this.whenReady((map) => {
+            if (map.getLayer(layerId)) map.removeLayer(layerId);
+            if (map.getSource(sourceId)) map.removeSource(sourceId);
+        });
+    }
+
     setRouteVisibility(stageId: string, visible: boolean) {
         const layerId = this.routeLayerId(stageId);
         this.whenReady((map: MapLibreMap) => {
@@ -129,11 +143,11 @@ export class MapService {
     }
 
     private routeSourceId(stageId: string) {
-        return 'route-source-${stageId}';
+        return `route-source-${stageId}`;
     }
 
     private routeLayerId(stageId: string) {
-        return 'route-layer-${stageId}';
+        return `route-layer-${stageId}`;
     }
 
     private applyRoutePaint(map: MapLibreMap, stageId: string) {
@@ -142,6 +156,14 @@ export class MapService {
         const isSelected = stageId == this.selectedStageId;
         map.setPaintProperty(layerId, 'line-color', isSelected ? '#1d4ed8' : '#64748b'); // TODO define color on stage
         map.setPaintProperty(layerId, 'line-width', isSelected ? 5 : 3.5);
+    }
+
+    destroy() {
+        this.pendingActions = [];
+        this.routes.clear();
+        this.isLoaded = false;
+        this.map?.remove();
+        this.map = null;
     }
 
     displayWaypointLayer(layerId: string, data: GeoJSON.FeatureCollection) {}
