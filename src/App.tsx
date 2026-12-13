@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Map, setWorkerUrl } from 'maplibre-gl';
+import { setWorkerUrl } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { invoke } from '@tauri-apps/api/core';
 import './App.css';
 import { MapView, MapViewHandle, StageRouteItem } from './components/Map/MapView';
-import { RouteList, type RouteListItem } from './components/RouteList';
+import { RouteList, RouteListElement } from './components/RouteList/RouteList';
 import { GpxService } from './services/GpxService';
 import { Stage } from './types/Stage';
 
@@ -17,27 +17,45 @@ const gpxService = new GpxService();
 function App() {
     const mapViewRef = useRef<MapViewHandle>(null);
 
+    // Integrate into single state?
     const [stages, setStages] = useState<Stage[]>([]);
-    const [hiddenStageIds, setHiddenStageIds] = useState<Set<string>>(() => new Set()); // Integrate into single state
+    const [hiddenStageIds, setHiddenStageIds] = useState<Set<string>>(() => new Set());
+    const [stageColors, setStageColors] = useState<Map<string, string>>(() => new Map());
+
+    const [activeStageId, setActiveStageId] = useState<string | null>(null);
+
+    function onSelectStage(stageId: string) {
+        console.log('Selected stage: ', stageId);
+        setActiveStageId(stageId);
+    }
+
+    function handleChangeColor(stageId: string, color: string) {
+        const colors = structuredClone(stageColors);
+        colors.set(stageId, color);
+        setStageColors(colors);
+    }
+
     const routes: StageRouteItem[] = useMemo(
         () =>
             stages.map(stage => ({
                 stageId: stage.id,
                 route: stage.routeGeoJson,
                 visible: !hiddenStageIds.has(stage.id),
+                color: stageColors.get(stage.id) ?? '#1000f7',
             })),
-        [stages, hiddenStageIds],
+        [stages, hiddenStageIds, stageColors],
     );
 
-    const routeListItems: RouteListItem[] = useMemo(
+    const routeListElements: RouteListElement[] = useMemo(
         // Avoid duplicate lists?
         () =>
             stages.map((stage, index) => ({
                 stageId: stage.id,
                 name: stage.name ?? `Route ${index + 1}`,
                 visible: !hiddenStageIds.has(stage.id),
+                color: stageColors.get(stage.id) ?? '#1000f7',
             })),
-        [stages, hiddenStageIds],
+        [stages, hiddenStageIds, stageColors],
     );
 
     function handleGpxLoaded(xml: string) {
@@ -90,20 +108,22 @@ function App() {
 
             <div style={{ display: 'flex', flexDirection: 'row', flex: 1, minHeight: 0 }}>
                 <RouteList
-                    routes={routeListItems}
+                    routes={routeListElements}
                     onToggleVisibility={handleToggleVisibility}
                     onRemoveRoute={handleRemoveRoute}
                     onGpxLoaded={handleGpxLoaded}
+                    onChangeColor={handleChangeColor}
                 />
 
                 <div style={{ flex: 1, minWidth: 0, minHeight: 0 }}>
                     <MapView
                         ref={mapViewRef}
                         styleUrl={undefined}
-                        zoom={12}
-                        center={[0.0, 0.0]}
+                        zoom={3}
+                        center={[14.4, 50.1]}
                         routes={routes}
-                        activeStageId={null}
+                        activeStageId={activeStageId}
+                        onSelectStage={onSelectStage}
                     />
                 </div>
             </div>

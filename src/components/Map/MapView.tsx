@@ -2,11 +2,13 @@ import { useEffect, useImperativeHandle, useState, useRef, forwardRef } from 're
 import { MapService } from '../../services/MapService';
 import { RouteLayer } from './RouteLayer';
 import { RouteFeature } from '../../types/Stage';
+import { LngLat } from 'maplibre-gl';
 
 export interface StageRouteItem {
     stageId: string;
     route: RouteFeature;
     visible?: boolean;
+    color: string;
 }
 
 export interface MapViewHandle {
@@ -22,17 +24,35 @@ export interface MapViewProps {
     activeStageId: string | null;
     // selectedWaypointId: string | null;
     // flyToSelectedWaypoint?: boolean;
-    // onSelectStage?: (stageId: string) => void;
-    // onSelectWaypoint?: (waypointId: string | null, layerId?: string) => void;
-    // onMapClick?: (lngLat: [number, number]) => void;
+    onSelectStage?: (stageId: string) => void;
+    onSelectWaypoint?: (waypointId: string | null, layerId?: string) => void;
+    onMapClick?: (lngLat: [number, number]) => void;
 }
 
 export const MapView = forwardRef<MapViewHandle, MapViewProps>(function MapView(
-    { styleUrl, center, zoom, routes, activeStageId },
+    { styleUrl, center, zoom, routes, activeStageId, onSelectStage, onSelectWaypoint, onMapClick },
     ref,
 ) {
     const containerRef = useRef<HTMLDivElement>(null);
-    const [mapService, setMapService] = useState<MapService | null>(null);
+    const [mapService, setMapService] = useState<MapService | null>(null); // Use ref or use state -> check chat?
+
+    useEffect(() => {
+        mapService?.setSelectedRoute(activeStageId);
+    }, [mapService, activeStageId]);
+
+    useEffect(() => {
+        mapService?.updateCallbacks({
+            onRouteClick: (stageId) => {
+                onSelectStage?.(stageId);
+            },
+            onWaypointClick: (waypointId) => {
+                onSelectWaypoint?.(waypointId);
+            },
+            onMapClick: (lnglat) => {
+                onMapClick?.(lnglat);
+            },
+        });
+    }, [mapService, onSelectStage, onSelectWaypoint, onMapClick]);
 
     useEffect(() => {
         const el = containerRef.current;
@@ -66,6 +86,8 @@ export const MapView = forwardRef<MapViewHandle, MapViewProps>(function MapView(
                         stageId={item.stageId}
                         route={item.route}
                         visible={item.visible ?? true}
+                        fitOnMountOrChange={true}
+                        color={item.color}
                     />
                 ))}
         </div>
