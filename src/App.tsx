@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { act, useEffect, useMemo, useRef, useState } from 'react';
 import { setWorkerUrl } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
@@ -8,6 +8,7 @@ import { MapView, MapViewHandle, StageRouteItem } from './components/Map/MapView
 import { RouteList, RouteListElement } from './components/RouteList/RouteList';
 import { GpxService } from './services/GpxService';
 import { Stage } from './types/Stage';
+import { SettingsContext } from './contexts/SettingsContext';
 
 // 1. Configure the maplibre-gl worker for Vite before rendering the component
 setWorkerUrl(workerUrl);
@@ -15,6 +16,11 @@ setWorkerUrl(workerUrl);
 const gpxService = new GpxService();
 
 function App() {
+    const settings = {
+        distanceUnit: 'metric' as const,
+        // distanceUnit: 'imperial' as const,
+    };
+
     const mapViewRef = useRef<MapViewHandle>(null);
 
     // Integrate into single state?
@@ -54,8 +60,12 @@ function App() {
                 name: stage.name ?? `Route ${index + 1}`,
                 visible: !hiddenStageIds.has(stage.id),
                 color: stageColors.get(stage.id) ?? '#1000f7',
+                selected: stage.id === activeStageId,
+                length: stage.stats.distanceKm,
+                elevationGain: stage.stats.elevationGainM,
+                waypoints: stage.waypoints,
             })),
-        [stages, hiddenStageIds, stageColors],
+        [stages, hiddenStageIds, stageColors, activeStageId],
     );
 
     function handleGpxLoaded(xml: string) {
@@ -86,48 +96,50 @@ function App() {
     }
 
     return (
-        <main
-            className="container"
-            style={{
-                display: 'flex',
-                flexDirection: 'column',
-                height: '100%',
-                width: '100%',
-                overflow: 'hidden',
-            }}
-        >
-            <header
+        <SettingsContext.Provider value={settings}>
+            <main
+                className="container"
                 style={{
-                    padding: '0.6rem 1rem',
-                    borderBottom: '1px solid #d1d5db',
-                    backgroundColor: '#ffffff',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    height: '100%',
+                    width: '100%',
+                    overflow: 'hidden',
                 }}
             >
-                <h1 style={{ margin: 0, fontSize: '1.25rem' }}>Multiday cycle tour planner</h1>
-            </header>
+                <header
+                    style={{
+                        padding: '0.6rem 1rem',
+                        borderBottom: '1px solid #d1d5db',
+                        backgroundColor: '#ffffff',
+                    }}
+                >
+                    <h1 style={{ margin: 0, fontSize: '1.25rem' }}>Multiday cycle tour planner</h1>
+                </header>
 
-            <div style={{ display: 'flex', flexDirection: 'row', flex: 1, minHeight: 0 }}>
-                <RouteList
-                    routes={routeListElements}
-                    onToggleVisibility={handleToggleVisibility}
-                    onRemoveRoute={handleRemoveRoute}
-                    onGpxLoaded={handleGpxLoaded}
-                    onChangeColor={handleChangeColor}
-                />
-
-                <div style={{ flex: 1, minWidth: 0, minHeight: 0 }}>
-                    <MapView
-                        ref={mapViewRef}
-                        styleUrl={undefined}
-                        zoom={3}
-                        center={[14.4, 50.1]}
-                        routes={routes}
-                        activeStageId={activeStageId}
-                        onSelectStage={onSelectStage}
+                <div style={{ display: 'flex', flexDirection: 'row', flex: 1, minHeight: 0 }}>
+                    <RouteList
+                        routes={routeListElements}
+                        onToggleVisibility={handleToggleVisibility}
+                        onRemoveRoute={handleRemoveRoute}
+                        onGpxLoaded={handleGpxLoaded}
+                        onChangeColor={handleChangeColor}
                     />
+
+                    <div style={{ flex: 1, minWidth: 0, minHeight: 0 }}>
+                        <MapView
+                            ref={mapViewRef}
+                            styleUrl={undefined}
+                            zoom={3}
+                            center={[14.4, 50.1]}
+                            routes={routes}
+                            activeStageId={activeStageId}
+                            onSelectStage={onSelectStage}
+                        />
+                    </div>
                 </div>
-            </div>
-        </main>
+            </main>
+        </SettingsContext.Provider>
     );
 }
 

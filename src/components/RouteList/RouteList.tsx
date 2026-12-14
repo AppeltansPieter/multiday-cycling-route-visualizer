@@ -1,16 +1,25 @@
 import { useState } from 'react';
+import { RouteListItem } from './RouteListItem';
+import { Waypoint } from '../../types/Waypoint';
 
-export interface RouteListItem {
+export interface RouteListElement {
     stageId: string;
     name: string;
     visible: boolean;
+    color: string;
+    selected: boolean;
+    length?: number;
+    elevationGain?: number;
+    waypoints: Waypoint[];
 }
 
-export interface RouteListProps {
-    routes: RouteListItem[];
+interface RouteListProps {
+    routes: RouteListElement[];
     onToggleVisibility: (stageId: string) => void;
     onRemoveRoute?: (stageId: string) => void;
     onGpxLoaded: (xml: string) => void;
+    onChangeColor: (stageId: string, color: string) => void;
+    onSelectWaypoint?: (waypointId: string) => void;
 }
 
 export function RouteList({
@@ -18,6 +27,8 @@ export function RouteList({
     onToggleVisibility,
     onRemoveRoute,
     onGpxLoaded,
+    onChangeColor,
+    onSelectWaypoint,
 }: RouteListProps) {
     const [isExpanded, setIsExpanded] = useState(true);
 
@@ -63,6 +74,7 @@ export function RouteList({
                 borderRight: '1px solid #d1d5db',
                 backgroundColor: '#f9fafb',
                 overflowY: 'auto',
+                overflowX: 'hidden',
             }}
         >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -107,69 +119,7 @@ export function RouteList({
                 }}
             >
                 {routes.map(route => (
-                    <li
-                        key={route.stageId}
-                        style={{
-                            boxSizing: 'border-box',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            gap: '0.5rem',
-                            padding: '0.4rem 0.5rem',
-                            borderRadius: '4px',
-                            backgroundColor: '#ffffff',
-                            border: '1px solid #636363',
-                            minWidth: 0,
-                            maxWidth: '100%',
-                        }}
-                    >
-                        <label
-                            style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: '0.5rem',
-                                minWidth: 0,
-                                flex: '1 1 0%',
-                                cursor: 'pointer',
-                                opacity: route.visible ? 1 : 0.5,
-                            }}
-                        >
-                            <input
-                                type="checkbox"
-                                checked={route.visible}
-                                onChange={() => onToggleVisibility(route.stageId)}
-                                style={{ flexShrink: 0 }}
-                            />
-                            <span
-                                style={{
-                                    overflow: 'hidden',
-                                    textOverflow: 'ellipsis',
-                                    whiteSpace: 'nowrap',
-                                }}
-                                title="{route.name}"
-                            >
-                                {route.name}
-                            </span>
-                        </label>
-
-                        {onRemoveRoute && (
-                            <button
-                                type="button"
-                                onClick={() => onRemoveRoute(route.stageId)}
-                                title={`Remove ${route.name}`}
-                                aria-label={`Remove ${route.name}`}
-                                style={{
-                                    border: 'none',
-                                    background: 'transparent',
-                                    cursor: 'pointer',
-                                    padding: '0 0.25rem',
-                                    flexShrink: 0,
-                                }}
-                            >
-                                ×
-                            </button>
-                        )}
-                    </li>
+                    <RouteListItem key={route.stageId} stageId={route.stageId} name={route.name} visible={route.visible} routeColor={route.color} selected={route.selected} distanceKm={route.length} elevationGain={route.elevationGain} waypoints={route.waypoints} onToggleVisibility={onToggleVisibility} onRemoveRoute={onRemoveRoute} onChangeColor={onChangeColor} onSelectWaypoint={onSelectWaypoint} />
                 ))}
             </ul>
         </aside>
