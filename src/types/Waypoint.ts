@@ -19,3 +19,15 @@ export interface Waypoint {
     distanceAlongRoute?: number;
     distanceToRoute?: number;
 }
+
+export class WaypointGroup {
+    id: string;
+    name: string;
+    waypoints: Waypoint[];
+
+    constructor(id: string, name: string) {
+        this.id = id;
+        this.name = name;
+        this.waypoints = [];
+    }
+}

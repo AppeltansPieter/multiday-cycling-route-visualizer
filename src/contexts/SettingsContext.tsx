@@ -1,12 +1,7 @@
 import { createContext, useContext } from 'react';
+import { Settings } from '../types/Settings';
 
-type DistanceUnit = 'metric' | 'imperial';
-
-interface SettingsContextType {
-    distanceUnit: DistanceUnit;
-}
-
-const SettingsContext = createContext<SettingsContextType | undefined>(undefined);
+const SettingsContext = createContext<Settings | undefined>(undefined);
 
 export function useSettings() {
     const context = useContext(SettingsContext);

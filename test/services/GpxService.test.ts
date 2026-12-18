@@ -3,7 +3,6 @@ import { GpxService } from '../../src/services/GpxService';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { readFileSync } from 'node:fs';
-import { distance } from '@turf/turf';
 
 describe('GpxService', () => {
     let service: GpxService;

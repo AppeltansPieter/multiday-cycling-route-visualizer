@@ -8,7 +8,7 @@ import {
     Geometry,
     Position,
 } from 'geojson';
-import { RouteFeature, Stage, StageStats } from '../types/Stage';
+import { RouteFeature, Route, RouteStats } from '../types/Route';
 import { Waypoint, WaypointCategory } from '../types/Waypoint';
 import { length, bbox, nearestPointOnLine, point } from '@turf/turf';
 
@@ -18,7 +18,7 @@ export interface ParseGpxOptions {
 }
 
 export class GpxService {
-    public parseGpxToStage(gpxText: string, options: ParseGpxOptions): Stage {
+    public parseGpxToStage(gpxText: string, options: ParseGpxOptions = {}): Route {
         const doc = this.parseXml(gpxText);
         const rawGeoJson = gpx(doc) as FeatureCollection<Geometry | null>;
 
@@ -52,7 +52,7 @@ export class GpxService {
         // Merge collection to MultiLineString???
         const routeGeoJson = routeFeatures[0];
 
-        const stats: StageStats = this.computeStats(routeGeoJson);
+        const stats: RouteStats = this.computeStats(routeGeoJson);
 
         const metadataName
             = doc.querySelector('metadata > name')?.textContent?.trim()
@@ -129,7 +129,7 @@ export class GpxService {
         };
     }
 
-    private computeStats(routeGeoJson: RouteFeature): StageStats {
+    private computeStats(routeGeoJson: RouteFeature): RouteStats {
         const distanceKm = length(routeGeoJson, { units: 'km' });
         let elevationGainM: number | undefined = undefined;
         let elevationLossM: number | undefined = undefined;
@@ -177,7 +177,7 @@ export class GpxService {
             }
         }
         return {
-            distanceKm,
+            distanceKm: distanceKm,
             elevationGainM,
             elevationLossM,
             minElevationM: Number.isFinite(minElevationM) ? minElevationM : undefined,
@@ -253,6 +253,8 @@ export class GpxService {
                     : 0;
         return { distanceAlongRoute, distanceToRoute };
     }
+
+    // Add waypoints to gpx.
 }
 
 /*

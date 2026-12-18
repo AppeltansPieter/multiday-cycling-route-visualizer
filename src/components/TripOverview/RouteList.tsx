@@ -1,6 +1,10 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { RouteListItem } from './RouteListItem';
 import { Waypoint } from '../../types/Waypoint';
+import { Stage } from '../../types/Stage';
+import { StageListItem } from './StageListItem';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faCirclePlus } from '@fortawesome/free-solid-svg-icons';
 
 export interface RouteListElement {
     stageId: string;
@@ -13,24 +17,34 @@ export interface RouteListElement {
     waypoints: Waypoint[];
 }
 
-interface RouteListProps {
-    routes: RouteListElement[];
+export interface WaypointLayer {
+    waypointLayerId: string;
+    name: string;
+}
+
+interface TripOverviewProps {
+    days: Stage[];
     onToggleVisibility: (stageId: string) => void;
-    onRemoveRoute?: (stageId: string) => void;
-    onGpxLoaded: (xml: string) => void;
+    onRemoveStage?: (stageId: string) => void;
+    onLoadGpx: (xml: string) => void;
     onChangeColor: (stageId: string, color: string) => void;
     onSelectWaypoint?: (waypointId: string) => void;
+    onChangeStageName?: (stageId: string, newName: string) => void;
+    onAddWaypointLayer: (stageId: string, name: string) => void;
 }
 
 export function RouteList({
-    routes,
+    days,
     onToggleVisibility,
-    onRemoveRoute,
-    onGpxLoaded,
+    onRemoveStage,
+    onLoadGpx,
     onChangeColor,
     onSelectWaypoint,
-}: RouteListProps) {
+    onChangeStageName,
+    onAddWaypointLayer,
+}: TripOverviewProps) {
     const [isExpanded, setIsExpanded] = useState(true);
+    const fileInputRef = useRef(null);
 
     if (!isExpanded) {
         return (
@@ -79,8 +93,10 @@ export function RouteList({
         >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <strong>
-                    Routes (
-                    {routes.length}
+                    Stages (
+                    {
+                        days.length // Count selected stages instead of all
+                    }
                     )
                 </strong>
                 <button
@@ -94,19 +110,6 @@ export function RouteList({
                 </button>
             </div>
 
-            <input
-                type="file"
-                accept=".gpx"
-                onChange={async (e) => {
-                    const input = e.currentTarget;
-                    const file = input.files?.[0];
-                    if (file) {
-                        onGpxLoaded(await file.text());
-                    }
-                    input.value = '';
-                }}
-            />
-
             <ul
                 style={{
                     listStyle: 'none',
@@ -118,9 +121,38 @@ export function RouteList({
                     minWidth: 0,
                 }}
             >
-                {routes.map(route => (
-                    <RouteListItem key={route.stageId} stageId={route.stageId} name={route.name} visible={route.visible} routeColor={route.color} selected={route.selected} distanceKm={route.length} elevationGain={route.elevationGain} waypoints={route.waypoints} onToggleVisibility={onToggleVisibility} onRemoveRoute={onRemoveRoute} onChangeColor={onChangeColor} onSelectWaypoint={onSelectWaypoint} />
+                {days.map(stage => (
+                    // <RouteListItem key={route.stageId} stageId={route.stageId} name={route.name} visible={route.visible} routeColor={route.color} selected={route.selected} distanceKm={route.length} elevationGain={route.elevationGain} waypoints={route.waypoints} onToggleVisibility={onToggleVisibility} onRemoveRoute={onRemoveRoute} onChangeColor={onChangeColor} onSelectWaypoint={onSelectWaypoint} />
+                    <StageListItem key={stage.id} selected={true} stage={stage} onChangeStageName={onChangeStageName} onAddWaypointLayer={onAddWaypointLayer} onRemoveStage={onRemoveStage} />
                 ))}
+                <li key="add-extra-layer">
+
+                    <input
+                        type="file"
+                        ref={fileInputRef}
+                        accept=".gpx"
+                        style={{ display: 'none' }}
+                        onChange={async (e) => {
+                            const input = e.currentTarget;
+                            const file = input.files?.[0];
+                            if (file) {
+                                onLoadGpx(await file.text());
+                            }
+                            input.value = '';
+                        }}
+                    />
+                    <a onClick={(e) => {
+                        e.preventDefault();
+                        fileInputRef.current?.click();
+                    }}
+                    >
+                        <span>
+                            <FontAwesomeIcon icon={faCirclePlus} />
+                            {' '}
+                            Add stage
+                        </span>
+                    </a>
+                </li>
             </ul>
         </aside>
     );

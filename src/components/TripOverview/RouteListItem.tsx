@@ -138,9 +138,7 @@ export function RouteListItem({ stageId, visible, name, routeColor, selected, di
                                 color: '#666',
                             }}
                         >
-                            <span>
-                                {`D: ${formatDistance(distanceKm ? distanceKm * 1000 : undefined)} - E gain: ${elevationGain?.toPrecision(3)} m`}
-                            </span>
+                            {`D: ${formatDistance(distanceKm ? distanceKm * 1000 : undefined)} - E gain: ${elevationGain?.toPrecision(3)} m`}
                         </span>
                     </span>
                 </label>

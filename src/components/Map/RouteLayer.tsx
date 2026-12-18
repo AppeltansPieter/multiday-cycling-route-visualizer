@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { MapService } from '../../services/MapService';
-import { RouteFeature } from '../../types/Stage';
+import { RouteFeature } from '../../types/Route';
 
 interface RouteLayerProps {
     mapService: MapService;

@@ -72,7 +72,6 @@ export function StageWaypointList({ waypoints, onSelectWaypoint }: StageWaypoint
                             title={wp.description ? `${wp.name} — ${wp.description}` : wp.name}
                             style={{
                                 border: 'none',
-                                background: 'transparent',
                                 padding: '0.1rem 0',
                                 cursor: onSelectWaypoint ? 'pointer' : 'default',
                                 display: 'flex',
@@ -85,6 +84,11 @@ export function StageWaypointList({ waypoints, onSelectWaypoint }: StageWaypoint
                                 minWidth: 0,
                                 color: 'inherit',
                                 fontSize: 'inherit',
+                                appearance: 'none',
+                                WebkitAppearance: 'none',
+                                background: 'none',
+                                backgroundColor: 'transparent',
+                                boxShadow: 'none',
                             }}
                         >
                             <span

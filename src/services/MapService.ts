@@ -7,7 +7,7 @@ import {
     NavigationControl,
 } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { RouteFeature } from '../types/Stage';
+import { RouteFeature } from '../types/Route';
 
 export interface MapServiceOptions {
     style?: string;
@@ -150,10 +150,12 @@ export class MapService {
         this.routes.delete(stageId);
         const sourceId = this.routeSourceId(stageId);
         const layerId = this.routeLayerId(stageId);
-        const layerGlowId = this.routeGlowLayerId(stageId);
+        const layerInnerGlowId = this.routeInnerGlowLayerId(stageId);
+        const layerOuterGlowId = this.routeOuterGlowLayerId(stageId);
 
         this.whenReady((map) => {
-            if (map.getLayer(layerGlowId)) map.removeLayer(layerGlowId);
+            if (map.getLayer(layerOuterGlowId)) map.removeLayer(layerOuterGlowId);
+            if (map.getLayer(layerInnerGlowId)) map.removeLayer(layerInnerGlowId);
             if (map.getLayer(layerId)) map.removeLayer(layerId);
             if (map.getSource(sourceId)) map.removeSource(sourceId);
         });
@@ -181,14 +183,16 @@ export class MapService {
         if (previousStage === stageId) return;
 
         this.selectedStageId = stageId;
-        const previousGlowLayerId = previousStage ? this.routeGlowLayerId(previousStage) : null;
+        const previousGlowLayerId = previousStage ? this.routeInnerGlowLayerId(previousStage) : null;
         this.whenReady((map: MapLibreMap) => {
             if (stageId) {
                 const layer = map.getLayer(this.routeLayerId(stageId));
-                const selectedGlowLayerId = this.routeGlowLayerId(stageId);
-                if (layer && selectedGlowLayerId) {
+                const selectedInnerGlowLayerId = this.routeInnerGlowLayerId(stageId);
+                const selectedOuterGlowLayerId = this.routeOuterGlowLayerId(stageId);
+                if (layer) {
                     const visible = layer.getLayoutProperty('visibility') === 'visible';
-                    map.setLayoutProperty(selectedGlowLayerId, 'visibility', visible ? 'visible' : 'none');
+                    // map.setLayoutProperty(selectedInnerGlowLayerId, 'visibility', visible ? 'visible' : 'none');
+                    map.setLayoutProperty(selectedOuterGlowLayerId, 'visibility', visible ? 'visible' : 'none');
                 }
             }
             if (previousGlowLayerId && map.getLayer(previousGlowLayerId)) {
@@ -198,11 +202,13 @@ export class MapService {
     }
 
     private addRouteLayers(map: MapLibreMap, stageId: string) {
-        const layerGlowId = this.routeGlowLayerId(stageId);
         const sourceId = this.routeSourceId(stageId);
-        if (!map.getLayer(layerGlowId)) {
+
+        const layerOuterGlowId = this.routeOuterGlowLayerId(stageId);
+        if (!map.getLayer(layerOuterGlowId)) {
+            console.log('Adding outer glow layer');
             map.addLayer({
-                id: layerGlowId,
+                id: layerOuterGlowId,
                 type: 'line',
                 source: sourceId,
                 layout: {
@@ -210,13 +216,32 @@ export class MapService {
                     'line-cap': 'round',
                 },
                 paint: {
-                    'line-color': '#1d4ed8',
-                    'line-width': 15,
+                    'line-color': '#1aca1a',
+                    'line-width': 45,
                     'line-blur': 8,
                     'line-opacity': 0.45,
                 },
             });
         }
+
+        // const layerInnerGlowId = this.routeInnerGlowLayerId(stageId);
+        // if (!map.getLayer(layerInnerGlowId)) {
+        //     map.addLayer({
+        //         id: layerInnerGlowId,
+        //         type: 'line',
+        //         source: sourceId,
+        //         layout: {
+        //             'line-join': 'round',
+        //             'line-cap': 'round',
+        //         },
+        //         paint: {
+        //             'line-color': '#1d4ed8',
+        //             'line-width': 15,
+        //             'line-blur': 8,
+        //             'line-opacity': 0.45,
+        //         },
+        //     });
+        // }
 
         const layerId = this.routeLayerId(stageId);
         if (!map.getLayer(layerId)) {
@@ -249,21 +274,35 @@ export class MapService {
     }
 
     private applyRoutePaint(map: MapLibreMap, stageId: string, options: RouteDisplayOptions) {
+        const baseWidth = options.width ?? 3.5;
+        const baseOpacity = options.opacity ?? 0.9;
         const layerId = this.routeLayerId(stageId);
         if (map.getLayer(layerId)) {
             map.setPaintProperty(layerId, 'line-color', options.color ?? '#1d4ed8');
-            map.setPaintProperty(layerId, 'line-width', options.width ?? 3.5);
-            map.setPaintProperty(layerId, 'line-opacity', options.opacity ?? 0.9);
+            map.setPaintProperty(layerId, 'line-width', baseWidth);
+            map.setPaintProperty(layerId, 'line-opacity', baseOpacity);
             map.setLayoutProperty(layerId, 'visibility', (options.visible ?? true) ? 'visible' : 'none');
         }
 
-        const layerGlowId = this.routeGlowLayerId(stageId);
-        if (map.getLayer(layerGlowId)) {
+        const layerInnerGlowId = this.routeInnerGlowLayerId(stageId);
+        if (map.getLayer(layerInnerGlowId)) {
             const isSelected = stageId === this.selectedStageId;
-            map.setPaintProperty(layerGlowId, 'line-color', options.color ?? '#1d4ed8');
-            map.setPaintProperty(layerGlowId, 'line-width', options.width ? 5 * options.width : 15);
-            map.setPaintProperty(layerGlowId, 'line-blur', 8);
-            map.setLayoutProperty (layerGlowId, 'visibility', (options.visible ?? true) && isSelected ? 'visible' : 'none');
+            map.setPaintProperty(layerInnerGlowId, 'line-color', options.color ?? '#1d4ed8');
+            map.setPaintProperty(layerInnerGlowId, 'line-width', ['interpolate', ['exponential', 2], ['zoom'], 5, baseWidth * 2, 12, baseWidth * 4, 16, baseWidth * 5]);
+            map.setPaintProperty(layerInnerGlowId, 'line-blur', 0);
+            map.setPaintProperty(layerInnerGlowId, 'line-opacity', baseOpacity * 0.5);
+            map.setLayoutProperty (layerInnerGlowId, 'visibility', (options.visible ?? true) && isSelected ? 'visible' : 'none');
+        }
+
+        const layerOuterGlowId = this.routeOuterGlowLayerId(stageId);
+        if (map.getLayer(layerOuterGlowId)) {
+            console.log('Applying paint to outer glow layer');
+            const isSelected = stageId === this.selectedStageId;
+            map.setPaintProperty(layerOuterGlowId, 'line-color', '#ff0000');
+            map.setPaintProperty(layerOuterGlowId, 'line-width', ['interpolate', ['exponential', 2], ['zoom'], 5, baseWidth * 1.75, 12, baseWidth * 3.5, 16, baseWidth * 5]);
+            map.setPaintProperty(layerOuterGlowId, 'line-blur', 0);
+            map.setPaintProperty(layerOuterGlowId, 'line-opacity', baseOpacity * 0.15);
+            map.setLayoutProperty (layerOuterGlowId, 'visibility', (options.visible ?? true) && isSelected ? 'visible' : 'none');
         }
     }
 
@@ -275,8 +314,12 @@ export class MapService {
         return `route-layer-${stageId}`;
     }
 
-    private routeGlowLayerId(stageId: string) {
-        return `route-glow-layer-${stageId}`;
+    private routeInnerGlowLayerId(stageId: string) {
+        return `route-inner-glow-layer-${stageId}`;
+    }
+
+    private routeOuterGlowLayerId(stageId: string) {
+        return `route-outer-glow-layer-${stageId}`;
     }
 
     zoomToRoute(stageId: string) {

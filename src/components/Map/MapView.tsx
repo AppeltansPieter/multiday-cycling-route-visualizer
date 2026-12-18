@@ -1,7 +1,7 @@
 import { useEffect, useImperativeHandle, useState, useRef, forwardRef } from 'react';
 import { MapService } from '../../services/MapService';
 import { RouteLayer } from './RouteLayer';
-import { RouteFeature } from '../../types/Stage';
+import { RouteFeature } from '../../types/Route';
 import { LngLat } from 'maplibre-gl';
 
 export interface StageRouteItem {
